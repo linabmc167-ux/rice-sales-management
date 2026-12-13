@@ -1,0 +1,1019 @@
+<!doctype html>
+<html lang="km">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#14532d" />
+
+    <!-- ភ្ជាប់ CSS និង PWA -->
+    <link rel="stylesheet" href="style.css" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="images/farmer-logo.png" />
+    <link rel="icon" type="images/png" href="images/farmer-logo.png" />
+
+    <!-- Font Awesome Icons -->
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css"
+    />
+
+    <!-- ភ្ជាប់ html2canvas និង jsPDF សម្រាប់ប្រើទាំង Online និង Offline -->
+    <script src="html2canvas.min.js"></script>
+    <script src="jspdf.umd.min.js"></script>
+
+    <title>ប្រព័ន្ធគណនា និងគ្រប់គ្រងការលក់ស្រូវ</title>
+  </head>
+  <body>
+    <img
+      class="full-document-bg"
+      alt=""
+      aria-hidden="true"
+      src="images/background.png"
+    />
+
+    <svg
+      class="iot-network-overlay"
+      viewBox="0 0 1600 900"
+      preserveAspectRatio="xMidYMid slice"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <defs>
+        <filter id="iotGlow" x="-250%" y="-250%" width="600%" height="600%">
+          <feGaussianBlur stdDeviation="3.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g>
+        <path
+          class="mesh-line"
+          d="M-40 160 L150 70 L330 180 L520 90 L710 205 L900 95 L1090 190 L1280 75 L1480 180 L1650 95 M-20 430 L170 330 L360 455 L550 340 L740 460 L930 345 L1120 470 L1310 350 L1510 455 L1640 390 M-30 730 L160 620 L350 750 L540 630 L730 760 L920 640 L1110 755 L1300 635 L1490 760 L1650 660"
+        />
+        <path
+          class="mesh-line alt"
+          d="M150 70 L170 330 L160 620 M330 180 L360 455 L350 750 M520 90 L550 340 L540 630 M710 205 L740 460 L730 760 M900 95 L930 345 L920 640 M1090 190 L1120 470 L1110 755 M1280 75 L1310 350 L1300 635 M1480 180 L1510 455 L1490 760"
+        />
+        <path
+          class="mesh-line"
+          d="M-20 430 L170 330 L360 455 L550 340 L740 460 L930 345 L1120 470 L1310 350 L1510 455 L1640 390"
+        />
+        <path
+          class="energy-pulse"
+          d="M-20 430 L170 330 L360 455 L550 340 L740 460 L930 345 L1120 470 L1310 350 L1510 455 L1640 390"
+        />
+        <g class="mesh-node">
+          <circle cx="150" cy="70" r="3" />
+          <circle cx="330" cy="180" r="3" />
+          <circle cx="520" cy="90" r="3" />
+          <circle cx="710" cy="205" r="3" />
+          <circle cx="900" cy="95" r="3" />
+          <circle cx="1090" cy="190" r="3" />
+          <circle cx="1280" cy="75" r="3" />
+          <circle cx="1480" cy="180" r="3" />
+          <circle cx="170" cy="330" r="3" />
+          <circle cx="360" cy="455" r="3" />
+          <circle cx="550" cy="340" r="3" />
+          <circle cx="740" cy="460" r="3" />
+          <circle cx="930" cy="345" r="3" />
+          <circle cx="1120" cy="470" r="3" />
+          <circle cx="1310" cy="350" r="3" />
+          <circle cx="1510" cy="455" r="3" />
+          <circle cx="160" cy="620" r="3" />
+          <circle cx="350" cy="750" r="3" />
+          <circle cx="540" cy="630" r="3" />
+          <circle cx="730" cy="760" r="3" />
+          <circle cx="920" cy="640" r="3" />
+          <circle cx="1110" cy="755" r="3" />
+          <circle cx="1300" cy="635" r="3" />
+          <circle cx="1490" cy="760" r="3" />
+        </g>
+        <g>
+          <circle class="sensor-ring" cx="360" cy="455" r="15" />
+          <circle
+            class="sensor-ring"
+            cx="930"
+            cy="345"
+            r="15"
+            style="animation-delay: 1.1s"
+          />
+          <circle
+            class="sensor-ring"
+            cx="1300"
+            cy="635"
+            r="15"
+            style="animation-delay: 2s"
+          />
+        </g>
+      </g>
+    </svg>
+    <div class="app-layout" id="appLayout">
+      <button
+        class="mobile-menu-btn"
+        id="mobileMenuBtn"
+        type="button"
+        aria-label="បើកម៉ឺនុយ"
+        aria-expanded="false"
+      >
+        ☰
+      </button>
+      <div
+        class="sidebar-backdrop"
+        id="sidebarBackdrop"
+        aria-hidden="true"
+      ></div>
+      <aside class="sidebar" id="appSidebar" aria-label="ម៉ឺនុយមេ">
+        <div class="sidebar-tools">
+          <button
+            class="sidebar-toggle"
+            id="sidebarToggle"
+            type="button"
+            aria-label="បង្រួមម៉ឺនុយ"
+            title="បង្រួម / ពង្រីកម៉ឺនុយ"
+          >
+            ‹
+          </button>
+        </div>
+        <div class="brand">
+          <div class="brand-mark">🌾</div>
+          <div class="brand-copy">
+            <h2>Rice Management</h2>
+            <p>ប្រព័ន្ធគ្រប់គ្រងការលក់ស្រូវ</p>
+          </div>
+        </div>
+        <div class="nav-caption">ម៉ឺនុយមេ</div>
+        <nav class="side-nav" id="sideNav">
+          <a href="#dashboard" class="active" data-target="dashboard">
+            <span class="nav-icon">▦</span>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a href="#sale-info" data-target="sale-info">
+            <span class="nav-icon">＋</span>
+            <span class="nav-label">ការលក់ថ្មី / ព័ត៌មានកសិករ</span>
+          </a>
+          <a href="#price-section" data-target="price-section">
+            <span class="nav-icon">💰</span>
+            <span class="nav-label">តម្លៃស្រូវ</span>
+          </a>
+          <a href="#weight-section" data-target="weight-section">
+            <span class="nav-icon">⚖️</span>
+            <span class="nav-label">ថ្លឹងទម្ងន់ស្រូវ</span>
+          </a>
+          <a href="#harvest-section" data-target="harvest-section">
+            <span class="nav-icon">🚜</span>
+            <span class="nav-label">ថ្លៃច្រូតកាត់</span>
+          </a>
+          <a href="#expense-section" data-target="expense-section">
+            <span class="nav-icon">🧾</span>
+            <span class="nav-label">ចំណាយផ្សេងៗ</span>
+          </a>
+          <a href="#dashboard" data-target="dashboard">
+            <span class="nav-icon">📊</span>
+            <span class="nav-label">លទ្ធផលគណនា</span>
+          </a>
+          <a href="#history-section" data-target="history-section">
+            <span class="nav-icon">📋</span>
+            <span class="nav-label">ប្រវត្តិការលក់</span>
+          </a>
+          <a href="#data-tools" data-target="data-tools">
+            <span class="nav-icon">📤</span>
+            <span class="nav-label">Export / Backup</span>
+          </a>
+        </nav>
+        <div class="sidebar-foot">
+          <strong>Green • White • Gold</strong>រក្សាទិន្នន័យក្នុង Browser
+          ដដែល<br />សូម Backup ជាប្រចាំ
+        </div>
+      </aside>
+      <main class="main-area">
+        <div class="nav-topline">
+          <span>ប្រព័ន្ធគ្រប់គ្រងការលក់ស្រូវ / Rice Sales Management</span>
+          <span>🌾 V1.0</span>
+        </div>
+        <div class="container">
+          <header class="app-header">
+            <div>
+              <h1>🌾 ប្រព័ន្ធគណនា និងគ្រប់គ្រងការលក់ស្រូវ</h1>
+              <p>
+                កត់ត្រាទម្ងន់តាមបាវ គណនាតម្លៃលក់ ថ្លៃច្រូតកាត់ ចំណាយដើមទុន
+                និងចេញវិក្កយបត្រ
+              </p>
+            </div>
+
+            <div class="inv-logo-box">
+              <img
+                class="inv-logo"
+                src="images/farmer-logo.png"
+                alt="រូបសញ្ញាកសិករខ្មែរពាក់មួកស្លឹកត្នោត កាន់កួរស្រូវពណ៌មាស"
+              />
+              <span>កសិករខ្មែរ</span>
+              <small class="slogan-text"
+                >«គ្រាប់ស្រូវមាស នាំមកនូវក្តីសង្ឃឹម»</small
+              >
+            </div>
+          </header>
+          <section class="card card-green" id="sale-info">
+            <!-- ផ្នែកទី ១៖ ព័ត៌មានកសិករ អ្នកទិញ និងផ្ទៃដីស្រែ -->
+            <div class="card-header">
+              <span class="icon-badge">📋</span>ព័ត៌មានកសិករ (អ្នកលក់) អ្នកទិញ
+              និងផ្ទៃដីស្រែ
+            </div>
+            <div class="grid">
+              <div class="form-group">
+                <label for="farmerName">ឈ្មោះកសិករ / ម្ចាស់ស្រែ</label>
+                <input
+                  id="farmerName"
+                  type="text"
+                  maxlength="120"
+                  placeholder="បញ្ចូលឈ្មោះកសិករ"
+                />
+              </div>
+              <div class="form-group">
+                <label for="farmerPhone">លេខទូរស័ព្ទកសិករ</label>
+                <input
+                  id="farmerPhone"
+                  type="tel"
+                  maxlength="30"
+                  placeholder="លេខទូរស័ព្ទ"
+                />
+              </div>
+              <div class="form-group">
+                <label for="saleDate">ថ្ងៃខែឆ្នាំលក់</label>
+                <input id="saleDate" type="date" />
+              </div>
+              <div class="form-group">
+                <label for="buyerName">ឈ្មោះឈ្មួញកណ្តាល / អ្នកទិញ</label>
+                <input
+                  id="buyerName"
+                  type="text"
+                  maxlength="120"
+                  placeholder="បញ្ចូលឈ្មោះអ្នកទិញ"
+                />
+              </div>
+              <div class="form-group">
+                <label for="riceType">ប្រភេទស្រូវ</label>
+                <select id="riceType">
+                  <option>ស្រូវផ្ការំដួល</option>
+                  <option>ស្រូវសែនក្រអូប</option>
+                  <option>ស្រូវនាងខុន</option>
+                  <option>ស្រូវ OM</option>
+                  <option>ស្រូវស្រង៉ែ</option>
+                  <option>ស្រូវផ្សេងៗ</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ផ្ទៃដីស្រែ (បញ្ចូលចម្រុះបាន)</label>
+                <div class="land-multi-box">
+                  <div class="land-sub">
+                    <span>ហិកតា (Ha)</span>
+                    <input
+                      id="landHa"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="0"
+                    />
+                  </div>
+                  <div class="land-sub">
+                    <span>រ៉ៃ (Rai)</span>
+                    <input
+                      id="landRai"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="0"
+                    />
+                  </div>
+                  <div class="land-sub">
+                    <span>អា (Are)</span>
+                    <input
+                      id="landAre"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="0"
+                    />
+                  </div>
+                </div>
+                <div class="hint" id="landConvertHint">
+                  សរុបផ្ទៃដី៖ 0.00 ហិកតា
+                </div>
+              </div>
+            </div>
+
+            <!-- បន្ទាត់ខណ្ឌពណ៌បៃតងស្រាល -->
+            <hr class="section-divider-green" />
+
+            <!-- ផ្នែកទី ២៖ កំណត់តម្លៃស្រូវ និងអត្រាប្តូរប្រាក់ (គ្មានស៊ុមមាស) -->
+            <div id="price-section">
+              <div class="card-header">
+                <span class="icon-badge">💰</span>កំណត់តម្លៃស្រូវ
+                និងអត្រាប្តូរប្រាក់
+              </div>
+              <div class="grid price-inline-grid">
+                <div class="form-group">
+                  <label for="ricePrice">តម្លៃស្រូវ (រៀល)</label>
+                  <div class="inline-group">
+                    <input
+                      id="ricePrice"
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value="0"
+                    />
+                    <select id="priceUnit">
+                      <option value="kg">ក្នុង ១ គីឡូក្រាម</option>
+                      <option value="ton">ក្នុង ១ តោន (1000 គ.ក្រ)</option>
+                    </select>
+                  </div>
+                  <div class="hint" id="priceConvertHint">
+                    ស្មើនឹង៖ 0 ៛ / ១ តោន
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="exchangeRate"
+                    >អត្រាប្តូរប្រាក់ (១ ដុល្លារ = ? រៀល)</label
+                  >
+                  <input
+                    id="exchangeRate"
+                    type="number"
+                    min="0.01"
+                    step="1"
+                    value="4100"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card card-gold" id="weight-section">
+            <div class="card-header">
+              <span class="icon-badge">⚖️</span> ថ្លឹងទម្ងន់ស្រូវ (បូកតាមបាវ
+              និងរក្សាទុកក្នុងវិក្កយបត្រ)
+            </div>
+            <div class="bag-adder">
+              <label for="singleBagWeight"
+                >វាយទម្ងន់ស្រូវក្នុងបាវនីមួយៗ (គ.ក្រ)</label
+              >
+              <div class="inline-group">
+                <input
+                  id="singleBagWeight"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  placeholder="ឧ. ១០០ គ.ក្រ"
+                />
+                <button class="btn btn-small" id="btnAddBag" type="button">
+                  + បន្ថែមបាវ
+                </button>
+                <button
+                  class="btn btn-gray btn-small"
+                  id="btnClearBags"
+                  type="button"
+                >
+                  សម្អាតបាវ
+                </button>
+              </div>
+              <div id="bagListContainer" class="bag-list"></div>
+              <div class="notice">
+                បើមិនប្រើការថ្លឹងតាមបាវ អ្នកអាចបញ្ចូលទម្ងន់សរុបដោយដៃខាងក្រោម។
+              </div>
+            </div>
+            <div class="grid">
+              <div class="form-group">
+                <label for="grossWeight">ទម្ងន់ស្រូវសរុប (គ.ក្រ)</label>
+                <input
+                  id="grossWeight"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                />
+              </div>
+              <div class="form-group">
+                <label for="bagCount">ចំនួនបាវសរុប (បាវ)</label>
+                <input id="bagCount" type="number" min="0" step="1" value="0" />
+              </div>
+              <div class="form-group">
+                <label for="weightPerBag">ដកទម្ងន់ថង់ ១ បាវ (គ.ក្រ)</label>
+                <input
+                  id="weightPerBag"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  value="0"
+                />
+              </div>
+              <div class="form-group">
+                <label for="deductPercent">កាត់សំណើម / កខ្វក់ (%)</label>
+                <input
+                  id="deductPercent"
+                  type="number"
+                  min="0"
+                  max="100"
+                  step="0.01"
+                  value="0"
+                />
+              </div>
+            </div>
+          </section>
+          <section class="card card-blue" id="harvest-section">
+            <!-- ផ្នែកទី ១៖ ការគណនាថ្លៃឈ្នួលច្រូតកាត់ -->
+            <div class="card-header">
+              <span class="icon-badge">🚜</span>ការគណនាថ្លៃឈ្នួលច្រូតកាត់
+            </div>
+            <div class="grid">
+              <div class="form-group">
+                <label for="harvestRatePerHa"
+                  >ឈ្នួលច្រូតក្នុង ១ ហិកតា (រៀល)</label
+                >
+                <input
+                  id="harvestRatePerHa"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="0"
+                />
+                <div class="hint" id="harvestRateHint">
+                  ១ អា = 0 ៛ | ១ រ៉ៃ = 0 ៛
+                </div>
+              </div>
+              <div class="form-group">
+                <label for="totalHarvestCost">ថ្លៃច្រូតកាត់សរុប (រៀល)</label>
+                <input
+                  id="totalHarvestCost"
+                  type="number"
+                  min="0"
+                  step="1"
+                  value="0"
+                />
+                <div class="notice">
+                  គណនាស្វ័យប្រវត្តិពីផ្ទៃដី × អត្រាច្រូត។
+                  អ្នកអាចកែតម្លៃសរុបដោយដៃបាន។
+                </div>
+                <button
+                  class="btn btn-blue btn-small"
+                  id="btnAutoHarvest"
+                  type="button"
+                  style="margin-top: 8px"
+                >
+                  គណនាថ្លៃច្រូតស្វ័យប្រវត្តិ
+                </button>
+              </div>
+            </div>
+
+            <!-- បន្ទាត់ខណ្ឌចែកផ្នែក -->
+            <hr class="section-divider" />
+
+            <!-- ផ្នែកទី ២៖ ចំណាយដើមទុនផ្សេងៗ -->
+            <div id="expense-section">
+              <div class="card-header">
+                <span class="icon-badge">📉</span>ចំណាយដើមទុនផ្សេងៗ (ជី ថ្នាំ
+                ដឹកជញ្ជូន ពូជ ភ្ជួររាស់)
+              </div>
+              <div class="grid">
+                <div class="form-group">
+                  <label for="fertilizerCost"
+                    >ថ្លៃជី និងថ្នាំកសិកម្ម (រៀល)</label
+                  >
+                  <input
+                    id="fertilizerCost"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="transportCost">ថ្លៃដឹកជញ្ជូនស្រូវ (រៀល)</label>
+                  <input
+                    id="transportCost"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+                <div class="form-group">
+                  <label for="otherCost"
+                    >ចំណាយផ្សេងៗ (ពូជ/ភ្ជួរ/ប្រេង) (រៀល)</label
+                  >
+                  <input
+                    id="otherCost"
+                    type="number"
+                    min="0"
+                    step="1"
+                    value="0"
+                  />
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="card card-blue" id="dashboard">
+            <div class="card-header">
+              <span class="icon-badge">📊</span>សង្ខេបលទ្ធផលគណនាបច្ចុប្បន្ន
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi-card kpi-weight">
+                <div class="kpi-title">
+                  <span class="kpi-icon">🌾</span> ទម្ងន់ស្រូវសុទ្ធ
+                </div>
+                <div class="kpi-value">
+                  <span id="resNetW">0.00</span> គ.ក្រ
+                </div>
+                <div class="kpi-sub">
+                  ដក <span id="resDeductW">0.00</span> គ.ក្រ |
+                  <span id="resNetTon">0.000</span> តោន
+                </div>
+                <div class="kpi-sub">
+                  ទិន្នផល <span id="resYield">0</span> គ.ក្រ/ហ.ត
+                </div>
+              </div>
+              <div class="kpi-card kpi-gross">
+                <div class="kpi-title">
+                  <span class="kpi-icon">💵</span> ប្រាក់លក់ស្រូវសរុប
+                  (មិនទាន់ដកចំណាយ)
+                </div>
+                <div class="kpi-value"><span id="resGrossKHR">0</span> ៛</div>
+                <div class="kpi-sub">គិតតាមទម្ងន់សុទ្ធ × តម្លៃ/គីឡូក្រាម</div>
+              </div>
+              <div class="kpi-card kpi-harvest">
+                <div class="kpi-title">
+                  <span class="kpi-icon">🚜</span> ថ្លៃច្រូតកាត់សរុប
+                </div>
+                <div class="kpi-value">
+                  -<span id="resHarvestOnlyKHR">0</span> ៛
+                </div>
+                <div class="kpi-sub">ដកថ្លៃឈ្នួលម៉ាស៊ីនច្រូត</div>
+              </div>
+              <div class="kpi-card kpi-expense">
+                <div class="kpi-title">
+                  <span class="kpi-icon">📉</span> ចំណាយផ្សេងៗ
+                </div>
+                <div class="kpi-value">
+                  -<span id="resOtherExpKHR">0</span> ៛
+                </div>
+                <div class="kpi-sub">
+                  សរុបការចំណាយ៖ <span id="resTotalExpKHR">0</span> ៛
+                </div>
+              </div>
+            </div>
+            <div class="net-profit-banner">
+              <div>
+                <div class="np-label">💰 ប្រាក់ចំណេញសុទ្ធនៅសល់ (ជារៀល)</div>
+                <div class="np-khr"><span id="resNetKHR">0</span> ៛</div>
+              </div>
+              <div>
+                <div class="np-label">💵 ប្រាក់ចំណេញសុទ្ធនៅសល់ (ជាដុល្លារ)</div>
+                <div class="np-usd"><span id="resNetUSD">0.00</span> $</div>
+              </div>
+            </div>
+            <div class="actions">
+              <button class="btn" id="saveBtn" type="button">
+                💾 រក្សាទុកទិន្នន័យ (Save)
+              </button>
+              <button
+                class="btn btn-orange"
+                id="cancelEditBtn"
+                type="button"
+                style="display: none"
+              >
+                ❌ បោះបង់ការកែប្រែ
+              </button>
+              <button class="btn btn-gray" id="resetFormBtn" type="button">
+                សម្អាត Form
+              </button>
+            </div>
+          </section>
+
+          <section class="card" id="history-section">
+            <div class="card-header">
+              <span class="icon-badge">📑</span>ប្រវត្តិកំណត់ត្រាលក់ស្រូវ
+              និងរបាយការណ៍សរុប
+            </div>
+            <div class="filter-bar" id="data-tools">
+              <input
+                id="searchBuyer"
+                type="search"
+                placeholder="ស្វែងរកកសិករ / អ្នកទិញ"
+              />
+              <select id="filterRiceType">
+                <option value="">-- គ្រប់ប្រភេទស្រូវ --</option>
+                <option>ស្រូវផ្ការំដួល</option>
+                <option>ស្រូវសែនក្រអូប</option>
+                <option>ស្រូវនាងខុន</option>
+                <option>ស្រូវ OM</option>
+                <option>ស្រូវស្រង៉ែ</option>
+                <option>ស្រូវផ្សេងៗ</option>
+              </select>
+              <select id="sortOrder">
+                <option value="newest">ថ្មីបំផុតមុន</option>
+                <option value="oldest">ចាស់បំផុតមុន</option>
+                <option value="highestProfit">ចំណេញច្រើនបំផុត</option>
+                <option value="highestWeight">ទម្ងន់ច្រើនបំផុត</option>
+              </select>
+              <button
+                class="btn btn-gray btn-small"
+                id="btnResetFilter"
+                type="button"
+              >
+                បង្ហាញទាំងអស់
+              </button>
+              <button
+                class="btn btn-blue btn-small"
+                id="btnExportCSV"
+                type="button"
+              >
+                📥 ទាញយក CSV (Excel)
+              </button>
+              <button
+                class="btn btn-orange btn-small"
+                id="btnBackup"
+                type="button"
+              >
+                បម្រុងទុក JSON
+              </button>
+              <label
+                class="btn btn-gray btn-small"
+                for="restoreFile"
+                style="margin: 0; cursor: pointer"
+                >ស្តារទិន្នន័យ</label
+              >
+              <input
+                id="restoreFile"
+                type="file"
+                accept=".json,application/json"
+                hidden
+              />
+            </div>
+            <div class="summary-bar">
+              <span>
+                🌾 ទម្ងន់សុទ្ធសរុប៖ <span id="sumWeight">0.00</span> គ.ក្រ
+                (<span id="sumTon">0.000</span> តោន)
+              </span>
+              <span>
+                🚜 ថ្លៃច្រូតសរុប៖ <span id="sumHarvestOnly">0</span> ៛
+              </span>
+              <span> 📉 ចំណាយសរុប៖ <span id="sumTotalExp">0</span> ៛ </span>
+              <span>
+                💰 ចំណេញសុទ្ធ៖ <span id="sumNetKHR">0</span> ៛ (<span
+                  id="sumNetUSD"
+                  >0.00</span
+                >
+                $)
+              </span>
+            </div>
+            <div class="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>ថ្ងៃខែ</th>
+                    <th>កសិករ / អ្នកទិញ</th>
+                    <th>ប្រភេទស្រូវ</th>
+                    <th>ផ្ទៃដី</th>
+                    <th>ទម្ងន់សុទ្ធ</th>
+                    <th>លក់សរុប</th>
+                    <th>ថ្លៃច្រូត</th>
+                    <th>ចំណាយផ្សេងៗ</th>
+                    <th>ចំណេញ (រៀល)</th>
+                    <th>ចំណេញ (ដុល្លារ)</th>
+                    <th>សកម្មភាព</th>
+                  </tr>
+                </thead>
+                <tbody id="recordsTable"></tbody>
+              </table>
+            </div>
+            <div class="notice">
+              ទិន្នន័យរក្សាទុកក្នុង Browser នេះ (LocalStorage)។
+              សូមប្រើប៊ូតុងបម្រុងទុក JSON ជាប្រចាំ
+              ដើម្បីរក្សាសុវត្ថិភាពទិន្នន័យ។
+            </div>
+          </section>
+        </div>
+      </main>
+
+      <!-- ជើងទំព័រ (Footer) នៅជាប់ជាមួយ Sidebar និងប្រើ Icon ដើម Telegram/Facebook -->
+      <footer class="custom-footer" id="customFooter">
+        <!-- BRAND -->
+        <!-- BRAND & CREATOR -->
+        <div class="footer-brand">
+          <div class="farmer-logo">
+            <span>🌾</span>
+          </div>
+
+          <div class="footer-brand-info">
+            <strong
+              >© 2026 កសិករ ខ្មែរ • បង្កើតដោយ៖
+              <span class="creator-name">កង​ សូត្រ(KORNG SOT)</span></strong
+            >
+            <small>Rice Sales Management v1.0</small>
+          </div>
+        </div>
+
+        <!-- SYSTEM INFORMATION -->
+        <div class="footer-info">
+          <!-- System Status -->
+          <div class="footer-info-item" title="System Status">
+            <span class="status-dot" id="footerStatusDot"></span>
+            <span id="footerStatusText">Checking...</span>
+          </div>
+
+          <!-- Backup Status -->
+          <button
+            type="button"
+            class="footer-info-item footer-backup"
+            id="footerBackupBtn"
+            title="Backup Reminder"
+          >
+            <i class="fa-solid fa-database"></i>
+            <span id="footerBackupText">Backup: --</span>
+          </button>
+
+          <!-- Live Clock -->
+          <div class="footer-info-item footer-clock">
+            <i class="fa-regular fa-clock"></i>
+            <span id="footerClock">--:--:--</span>
+            <span class="footer-date" id="footerDate"></span>
+          </div>
+
+          <!-- Help -->
+          <button
+            type="button"
+            class="footer-info-item footer-help"
+            id="footerHelpBtn"
+            title="Help & Support"
+          >
+            <i class="fa-regular fa-circle-question"></i>
+            <span>ជំនួយ</span>
+          </button>
+
+          <!-- Version -->
+          <span class="footer-version">
+            <i class="fa-solid fa-code-branch"></i>
+            v1.0
+          </span>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="footer-actions">
+          <a
+            href="tel:012345678"
+            class="footer-icon btn-phone"
+            title="Call"
+            aria-label="Call 012 345 678"
+          >
+            <i class="fa-solid fa-phone"></i>
+          </a>
+
+          <a
+            href="https://t.me/your_username"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-icon btn-telegram"
+            title="Telegram"
+            aria-label="Telegram"
+          >
+            <i class="fa-brands fa-telegram"></i>
+          </a>
+
+          <a
+            href="https://facebook.com/your_page"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="footer-icon btn-facebook"
+            title="Facebook"
+            aria-label="Facebook"
+          >
+            <i class="fa-brands fa-facebook-f"></i>
+          </a>
+        </div>
+      </footer>
+    </div>
+
+    <!-- វិក្កយបត្រលក់ស្រូវ (Invoice Modal) -->
+    <div
+      id="invoiceModal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="វិក្កយបត្រលក់ស្រូវ"
+    >
+      <div class="invoice-pages" id="invPages">
+        <section class="invoice-paper" id="invMainPage">
+          <div class="inv-header">
+            <div class="inv-logo-box">
+              <img
+                class="inv-logo"
+                src="images/farmer-logo.png"
+                alt="រូបសញ្ញាកសិករខ្មែរពាក់មួកស្លឹកត្នោត កាន់កួរស្រូវពណ៌មាស"
+              />
+              <span>កសិករខ្មែរ</span>
+              <small class="slogan-text"
+                >កត់ត្រាច្បាស់លាស់ ទទួលផលចំណេញពិត</small
+              >
+            </div>
+            <div class="inv-title">
+              <h2>វិក្កយបត្រលក់ស្រូវ</h2>
+              <strong>RICE SALES RECEIPT</strong>
+              <div class="inv-subtitle">
+                កំណត់ត្រាផ្ទៀងផ្ទាត់ទម្ងន់ និងការទូទាត់ប្រាក់
+              </div>
+            </div>
+          </div>
+          <div id="invMeta" class="inv-meta"></div>
+          <div class="table-wrapper">
+            <table class="inv-table">
+              <thead>
+                <tr>
+                  <th>បរិយាយ</th>
+                  <th>ចំនួន / ទម្ងន់</th>
+                  <th>តម្លៃឯកតា</th>
+                  <th>ទឹកប្រាក់សរុប</th>
+                </tr>
+              </thead>
+              <tbody id="invBody"></tbody>
+            </table>
+          </div>
+          <div
+            id="invBagDetails"
+            class="inv-bag-box"
+            style="display: none"
+          ></div>
+          <div class="inv-signs">
+            <div>
+              ហត្ថលេខាអ្នកលក់ (កសិករ)<br />
+              <br />
+              <br />..........................................<br />
+              <span id="invFarmerSignName"></span>
+            </div>
+            <div>
+              ហត្ថលេខាអ្នកទិញ (ឈ្មួញកណ្តាល)<br />
+              <br />
+              <br />..........................................<br />
+              <span id="invBuyerSignName"></span>
+            </div>
+          </div>
+
+          <div class="no-print action-buttons" data-html2canvas-ignore="true">
+            <!-- ប៊ូតុងថ្មី៖ ទាញយកជារូបភាព -->
+            <button
+              class="btn btn-green"
+              id="btnSaveImg"
+              type="button"
+              onclick="saveAsImage()"
+            >
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                <polyline points="21 15 16 10 5 21"></polyline>
+              </svg>
+              <span>ទាញយកជារូបភាព</span>
+            </button>
+
+            <!-- ប៊ូតុងដើម៖ បោះពុម្ព / PDF (រក្សា id="btnPrintInv") -->
+            <button class="btn btn-blue" id="btnPrintInv" type="button">
+              <svg
+                width="20"
+                height="20"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+              >
+                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                <path
+                  d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"
+                ></path>
+                <rect x="6" y="14" width="12" height="8"></rect>
+              </svg>
+              <span>បោះពុម្ព / រក្សាទុកជា PDF</span>
+            </button>
+
+            <!-- ប៊ូតុងដើម៖ បិទវិក្កយបត្រ (រក្សា id="btnCloseInv") -->
+            <button class="btn btn-gray" id="btnCloseInv" type="button">
+              <span>បិទវិក្កយបត្រ</span>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ២. ភ្ជាប់កូដ JavaScript របស់អ្នកនៅខាងក្រោមគេ -->
+    <script src="script.js"></script>
+    <script>
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then(() => console.log("ប្រព័ន្ធ Offline PWA ដំណើរការជោគជ័យ!"))
+            .catch((err) => console.log("PWA Error:", err));
+        });
+      }
+    </script>
+
+    <!-- =====================================
+     FOOTER HELP MODAL (STEP-BY-STEP GUIDE)
+===================================== -->
+    <div class="footer-help-modal" id="footerHelpModal" aria-hidden="true">
+      <div
+        class="footer-help-content"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="footerHelpTitle"
+      >
+        <div class="footer-help-header">
+          <div>
+            <strong id="footerHelpTitle"
+              >🌾 របៀបប្រើប្រាស់ប្រព័ន្ធជាជំហានៗ</strong
+            >
+            <small>Rice Sales Management v1.0 • មគ្គុទ្ទេសក៍ណែនាំរហ័ស</small>
+          </div>
+
+          <button type="button" id="footerHelpClose" aria-label="Close">
+            &times;
+          </button>
+        </div>
+
+        <div class="footer-help-body">
+          <!-- ជំហានទី ១ -->
+          <div class="guide-step">
+            <div class="step-badge">១</div>
+            <div>
+              <strong>បញ្ចូលព័ត៌មានលក់ និងតម្លៃស្រូវ</strong>
+              <p>
+                បំពេញឈ្មោះកសិករ អ្នកទិញ ប្រភេទស្រូវ ផ្ទៃដីស្រែ (ហិកតា/រ៉ៃ/អា)
+                រួចកំណត់តម្លៃស្រូវ (ក្នុង ១ គ.ក្រ ឬ ១ តោន) និងអត្រាប្តូរប្រាក់។
+              </p>
+            </div>
+          </div>
+
+          <!-- ជំហានទី ២ -->
+          <div class="guide-step">
+            <div class="step-badge">២</div>
+            <div>
+              <strong>ថ្លឹងទម្ងន់តាមបាវ និងកាត់សំណើម</strong>
+              <p>
+                វាយទម្ងន់បាវនីមួយៗ រួចចុច <b>«+ បន្ថែមបាវ»</b> (ឬចុច Enter)។
+                ប្រព័ន្ធនឹងបូកសរុប និងដកទម្ងន់សំបកបាវ
+                ឬភាគរយសំណើមដោយស្វ័យប្រវត្តិ។
+              </p>
+            </div>
+          </div>
+
+          <!-- ជំហានទី ៣ -->
+          <div class="guide-step">
+            <div class="step-badge">៣</div>
+            <div>
+              <strong>បញ្ចូលថ្លៃច្រូតកាត់ និងចំណាយដើមទុន</strong>
+              <p>
+                បញ្ចូលឈ្នួលច្រូតក្នុង ១ ហិកតា (គណនាស្វ័យប្រវត្តិ)
+                និងចំណាយផ្សេងៗដូចជា ជី ថ្នាំ ដឹកជញ្ជូន ឬថ្លៃពូជ។
+              </p>
+            </div>
+          </div>
+
+          <!-- ជំហានទី ៤ -->
+          <div class="guide-step">
+            <div class="step-badge">៤</div>
+            <div>
+              <strong>ពិនិត្យប្រាក់ចំណេញ និងរក្សាទុកទិន្នន័យ</strong>
+              <p>
+                ពិនិត្យមើលប្រាក់ចំណេញសុទ្ធ (រៀល និងដុល្លារ) រួចចុច
+                <b>«💾 រក្សាទុកទិន្នន័យ (Save)»</b>
+                ដើម្បីកត់ត្រាចូលក្នុងប្រវត្តិការលក់។
+              </p>
+            </div>
+          </div>
+
+          <!-- ជំហានទី ៥ -->
+          <div class="guide-step">
+            <div class="step-badge">៥</div>
+            <div>
+              <strong>ចេញវិក្កយបត្រ A5 និង Backup ទិន្នន័យ</strong>
+              <p>
+                ក្នុងតារាងប្រវត្តិការលក់ ចុចប៊ូតុង
+                <b>«វិក្កយបត្រ»</b> ដើម្បីទាញយកជារូបភាព ឬបោះពុម្ព PDF។
+                កុំភ្លេចចុច
+                <b>«Backup»</b> ជាប្រចាំដើម្បីរក្សាទុកទិន្នន័យឱ្យមានសុវត្ថិភាព។
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="footer-help-bottom">
+          © 2026 កសិករ ខ្មែរ • បង្កើតដោយ៖ <strong>Korng</strong> • All Rights
+          Reserved
+        </div>
+      </div>
+    </div>
+  </body>
+</html>
