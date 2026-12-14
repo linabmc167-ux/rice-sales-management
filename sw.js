@@ -1,4 +1,4 @@
-const CACHE_NAME = "kasikar-khmer-v9";
+const CACHE_NAME = "kasikar-khmer-v1.0";
 
 // បញ្ជីឯកសារទាំងអស់ដែលត្រូវរក្សាទុកក្នុងទូរស័ព្ទសម្រាប់ប្រើពេលគ្មានអ៊ីនធឺណិត
 const ASSETS_TO_CACHE = [
